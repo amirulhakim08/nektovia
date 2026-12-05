@@ -591,3 +591,18 @@ h1 em,h2 em{color:var(--soft)}
 .ingr--classic .ref--list .ref-head{margin:0 0 12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2)}
 .ingr--classic .ref--list .ticks{margin:0}
 .ingr--classic .ref--list .ticks li{font-size:15px;color:var(--ink)}
+
+/* Pop-out sejarah pesanan */
+.spop{position:fixed;top:84px;right:16px;z-index:60;display:flex;align-items:center;gap:10px;max-width:300px;
+  padding:10px 34px 10px 10px;background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 40px -18px rgba(40,25,5,.45);font-size:13px;line-height:1.35;color:var(--ink);
+  opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.spop.on{opacity:1;transform:none;pointer-events:auto}
+.spop img{width:44px;height:44px;object-fit:cover;border-radius:10px;background:#f3ead9;flex:none}
+.spop p{margin:0}
+.spop b{font-weight:700}
+.spop .spop-set{color:var(--amber)}
+.spop small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.spop-x{position:absolute;top:4px;right:6px;width:24px;height:24px;border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+@media (max-width:600px){.spop{top:72px;right:10px;max-width:260px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.spop{transition:none}}
