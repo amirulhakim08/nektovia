@@ -143,7 +143,7 @@ layout('Pesanan', $html);
 
 function layout(string $title, string $body, bool $nav = true): void
 {
-    echo '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' — Admin NEKTOVIA</title><link rel="icon" href="/assets/favicon.svg">
+    echo '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' — Admin NEKTOVIA</title><link rel="icon" href="/assets/img/favicon.png" type="image/png">
     <style>:root{--ink:#2a2620;--muted:#776e62;--line:#e6dccb;--gold:#9a7339;--bg:#f7f2e8;--forest:#1f2d24}*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}a{color:var(--gold)}
     header{background:var(--forest);color:#fff;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}header b{font-family:Georgia,serif;letter-spacing:.08em;margin-right:auto}header a{color:#f1dcae;text-decoration:none}
     main{max-width:1100px;margin:0 auto;padding:20px 16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}h1,h2{font-family:Georgia,serif;margin:0 0 12px}h2{font-size:20px}

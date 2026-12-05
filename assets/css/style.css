@@ -41,7 +41,7 @@ p{margin:0 0 1em}
 .nav.scrolled{background:rgba(247,242,232,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.08em;text-decoration:none;color:var(--forest)}
-.logo-leaf{width:26px;height:20px;fill:var(--gold)}
+.logo-leaf{width:auto;height:30px;display:block;flex:none}
 .logo--light{color:#fff}
 .nav-links{display:flex;gap:30px}
 .nav-links a{text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);transition:color .2s}
