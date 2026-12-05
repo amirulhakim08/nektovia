@@ -12,9 +12,7 @@
   var FIRST = 3000;            // muncul pertama selepas 3 saat
   var SHOW = 3000;             // kekal 3 saat
   var GAP_MIN = 1000, GAP_MAX = 3000; // jarak rawak 1–3 saat
-  var KEY = 'nkt_pop_off';
-
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  var REOPEN = 7000;           // selepas ditutup (×), muncul semula selepas 7 saat
 
   // Susunan rawak
   for (var i = ORDERS.length - 1; i > 0; i--) {
@@ -48,8 +46,9 @@
     timer = setTimeout(show, 400 + rand(GAP_MIN, GAP_MAX));
   }
   box.querySelector('.spop-x').addEventListener('click', function () {
-    stopped = true; clearTimeout(timer); box.classList.remove('on');
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    clearTimeout(timer); box.classList.remove('on');
+    if (idx < ORDERS.length) timer = setTimeout(show, REOPEN);
+    else stopped = true;
   });
   timer = setTimeout(show, FIRST);
 })();
