@@ -98,7 +98,7 @@ if ($p === 'order') {
       ($o['discount'] ? '<tr><td colspan="2">Diskaun (' . h($o['coupon_code']) . ')</td><td class="r">−' . rm((int)$o['discount']) . '</td></tr>' : '') . '
       <tr><td colspan="2">Penghantaran (' . h(SHIPPING[$o['region']]['label']) . ')</td><td class="r">' . ((int)$o['shipping'] ? rm((int)$o['shipping']) : 'PERCUMA') . '</td></tr>
       <tr class="tot"><td colspan="2">Jumlah</td><td class="r">' . rm((int)$o['total']) . '</td></tr></table>
-      <p class="muted">Dibuat: ' . h($o['created_at']) . ($o['paid_at'] ? ' · Dibayar: ' . h($o['paid_at']) : '') . ($o['shipped_at'] ? ' · Dihantar: ' . h($o['shipped_at']) : '') . '<br>ID CHIP: ' . h($o['chip_purchase_id'] ?: '—') . '</p>' .
+      <p class="muted">Dibuat: ' . h($o['created_at']) . ($o['paid_at'] ? ' · Dibayar: ' . h($o['paid_at']) : '') . ($o['shipped_at'] ? ' · Dihantar: ' . h($o['shipped_at']) : '') . '<br>ID CHIP: ' . h($o['chip_purchase_id'] ?: '-') . '</p>' .
       ($o['status'] === 'pending' ? '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="order_sync"><input type="hidden" name="id" value="' . $o['id'] . '"><button class="btn ghost">Semak status di CHIP</button></form>' : '') . '</div>
       <div class="card"><h2>Penghantaran</h2><p><strong>' . h($o['name']) . '</strong><br>' . h($o['address']) . '<br>' . h($o['postcode'] . ' ' . $o['city']) . '<br>' . h($o['state']) . '</p>
       <p>📞 ' . h($o['phone']) . ' · <a href="' . h($wa) . '" target="_blank" rel="noopener">WhatsApp</a><br>✉️ ' . h($o['email']) . '</p>
@@ -143,7 +143,7 @@ layout('Pesanan', $html);
 
 function layout(string $title, string $body, bool $nav = true): void
 {
-    echo '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' — Admin NEKTOVIA</title><link rel="icon" href="/assets/img/favicon.png" type="image/png">
+    echo '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | Admin NEKTOVIA</title><link rel="icon" href="/assets/img/favicon.png" type="image/png">
     <style>:root{--ink:#2a2620;--muted:#776e62;--line:#e6dccb;--gold:#9a7339;--bg:#f7f2e8;--forest:#1f2d24}*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}a{color:var(--gold)}
     header{background:var(--forest);color:#fff;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}header b{font-family:Georgia,serif;letter-spacing:.08em;margin-right:auto}header a{color:#f1dcae;text-decoration:none}
     main{max-width:1100px;margin:0 auto;padding:20px 16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}h1,h2{font-family:Georgia,serif;margin:0 0 12px}h2{font-size:20px}

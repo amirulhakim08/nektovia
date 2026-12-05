@@ -584,7 +584,7 @@ h1 em,h2 em{color:var(--soft)}
 .ingr--classic{align-items:stretch}
 .ingr--classic .ingr-card{display:flex;flex-direction:column;padding-bottom:0}
 .ingr--classic .ingr-img{aspect-ratio:1}
-.ingr--classic .ref{margin:auto 24px 24px}
+.ingr--classic .ref{margin:4px 24px 24px}
 .ingr--classic .ref .ref-tr{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
 .ingr--classic + .disclaimer{margin-top:28px}
 .ref--list{text-align:left}

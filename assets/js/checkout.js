@@ -173,7 +173,7 @@
     if (!q.ok) { failPay(q.error); return; }
     var L = ['Hai NEKTOVIA, saya ingin membuat pesanan:', ''];
     q.items.forEach(function (it) {
-      L.push('• ' + it.name + (it.pkg ? ' — Pakej ' + it.pkg : '') + ' (' + it.qty + ' botol): ' + rm(it.price));
+      L.push('• ' + it.name + (it.pkg ? ' (Pakej ' + it.pkg + ')' : '') + ' (' + it.qty + ' botol): ' + rm(it.price));
     });
     L.push('Penghantaran (' + q.region_label + '): ' + (q.free_shipping ? 'PERCUMA' : rm(q.shipping)));
     L.push('*Jumlah: ' + rm(q.total) + '*', '');

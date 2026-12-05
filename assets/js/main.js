@@ -96,7 +96,7 @@
       vBtn.classList.remove('playing');
       vBtn.setAttribute('aria-pressed', 'false');
       vBtn.setAttribute('aria-label', 'Main suara NEKTOVIA');
-      if (!voice.ended) setLabel('Dijeda — sentuh untuk sambung');
+      if (!voice.ended) setLabel('Dijeda. Sentuh untuk sambung');
     });
     voice.addEventListener('ended', function () {
       setLabel('Main semula');

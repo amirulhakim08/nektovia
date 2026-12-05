@@ -150,7 +150,7 @@ function quote(array $rawItems, string $state): array
         $p = $catalog[$id];
         if (!$p['active']) fail($p['short'] . ' belum dibuka untuk jualan.');
         $lp = line_price($p, $qty);
-        $name = $p['name'] . ($lp['package'] ? ' — Pakej ' . $lp['package'] : '');
+        $name = $p['name'] . ($lp['package'] ? ' Pakej ' . $lp['package'] : '');
         $items[] = ['id' => $id, 'name' => $name, 'package' => $lp['package'], 'price' => $p['price'], 'qty' => $qty, 'line' => $lp['line']];
         $subtotal += $lp['line'];
     }
