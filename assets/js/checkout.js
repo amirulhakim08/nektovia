@@ -200,6 +200,7 @@
     normalise();
     renderItems();
     if (staticMode) {
+      payBtn.classList.add('btn-wa-solid');
       $('payNote').innerHTML = 'Pembayaran dalam talian (CHIP) akan dibuka tidak lama lagi. Buat masa ini, pesanan anda dihantar ke WhatsApp NEKTOVIA dan kami akan sahkan cara bayaran.';
     }
     payBtn.textContent = payLabel(null);

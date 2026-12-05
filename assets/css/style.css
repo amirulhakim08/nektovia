@@ -479,7 +479,7 @@ a.prod:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 /* packages */
 .pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;max-width:1000px;margin:0 auto}
 .pk{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:30px 24px 26px}
-.pk--best{border:2px solid var(--amber);box-shadow:0 24px 50px -30px rgba(138,90,31,.6)}
+.pk--best{border:1.5px solid #9cc3a6}
 .pk-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--amber);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:99px;white-space:nowrap}
 .pk-name{font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.22em;margin:0;color:var(--charcoal)}
 .pk-qty{color:var(--muted);font-size:14px;margin:4px 0 14px}
@@ -516,8 +516,9 @@ a.prod:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
   .life{grid-template-columns:1fr 1fr;grid-auto-rows:200px}
   .life-item--tall:first-child,.life-item--road{grid-column:span 2;grid-row:auto}
   .t-grid{grid-template-columns:1fr 1fr}
-  .pk-grid{grid-template-columns:1fr;max-width:420px}
-  .pk--best{order:-1}
+  .pk-grid{gap:14px}
+  .pk{padding:28px 16px 22px}
+  .pk-price{font-size:44px}
 }
 @media (max-width:600px){
   .feats{grid-template-columns:1fr}
@@ -530,3 +531,51 @@ a.prod:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .wa-done{margin-top:14px;padding:14px;border-radius:12px;background:#eef7ef;border:1px solid #cfe6d2;font-size:14px}
 .wa-done[hidden]{display:none}
 .wa-done p{margin:0 0 10px}
+
+/* ===== Warna: ambar hanya untuk butang tindakan ===== */
+:root{--soft:#937b52}
+h1 em,h2 em{color:var(--soft)}
+.eyebrow,.pk-per{color:var(--soft)}
+.btn-amber-line{background:transparent;color:var(--amber);border:1.5px solid var(--amber)}
+.btn-amber-line:hover{background:#fbf1e1}
+.btn-wa-solid{background:#1f8f4e;color:#fff;box-shadow:0 10px 22px -14px rgba(31,143,78,.9)}
+.btn-wa-solid:hover{background:#18763f}
+.btn-wa-solid::after{display:none}
+
+/* ===== Pakej: kesan pilihan tengah (COUPLE) ===== */
+.pk{transition:transform .35s ease,box-shadow .35s ease}
+.pk:hover{transform:translateY(-4px);box-shadow:0 24px 44px -30px rgba(60,40,10,.45)}
+.pk-save{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);background:#fbf1e1;border-radius:99px;padding:4px 11px;margin:0 0 12px}
+.pk-save--none{visibility:hidden}
+.pk-badge--green{background:#1f6b3e}
+.pk--rec{background:linear-gradient(180deg,#fdf3e2,#fbe9cc);border:2px solid var(--amber);z-index:1;
+  box-shadow:0 34px 60px -34px rgba(138,90,31,.75)}
+.pk--rec .pk-price{color:var(--amber)}
+.pk--rec .pk-badge{box-shadow:0 0 0 0 rgba(138,90,31,.5)}
+@media (min-width:701px){
+  .pk-grid{align-items:center}
+  .pk--rec{transform:scale(1.07);padding-top:38px;padding-bottom:32px}
+  .pk--rec:hover{transform:scale(1.07) translateY(-4px)}
+  .pk--rec.reveal{transform:scale(.98) translateY(24px)}
+  .pk--rec.reveal.in{transform:scale(1.07)}
+  .pk--rec.reveal.in:hover{transform:scale(1.07) translateY(-4px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pk--rec.in .pk-badge{animation:pkPulse 2.4s ease-out 1s 3}
+  .pk--rec.in .btn-gold::after{animation:pkShine 3.2s ease-in-out 1.4s infinite}
+}
+@keyframes pkPulse{0%{box-shadow:0 0 0 0 rgba(138,90,31,.55)}100%{box-shadow:0 0 0 14px rgba(138,90,31,0)}}
+@keyframes pkShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* Telefon: karusel pakej bermula pada COUPLE di tengah */
+@media (max-width:700px){
+  .pk-grid{position:relative;display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;
+    max-width:none;margin:0 -16px;padding:20px 16px 18px;scrollbar-width:none;align-items:stretch}
+  .pk-grid::-webkit-scrollbar{display:none}
+  .pk{flex:0 0 78%;scroll-snap-align:center}
+  .pk-grid .pk.reveal{opacity:1;transform:none}
+  .pk-dots{display:flex;justify-content:center;gap:8px;margin:-4px 0 18px}
+  .pk-dots i{width:8px;height:8px;border-radius:50%;background:#dccfb6;transition:background .3s,width .3s}
+  .pk-dots i.on{background:var(--amber);width:22px;border-radius:99px}
+}
+@media (min-width:701px){.pk-dots{display:none}}

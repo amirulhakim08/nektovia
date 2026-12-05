@@ -107,6 +107,33 @@
     });
   }
 
+  // Pakej (telefon): mula pada COUPLE di tengah + titik penunjuk
+  var pkGrid = document.querySelector('.pk-grid');
+  if (pkGrid) {
+    var cards = pkGrid.querySelectorAll('.pk');
+    var dots = document.querySelectorAll('.pk-dots i');
+    var rec = pkGrid.querySelector('.pk--rec');
+    var centre = function () {
+      if (pkGrid.scrollWidth <= pkGrid.clientWidth || !rec) return;
+      pkGrid.scrollLeft = rec.offsetLeft - (pkGrid.clientWidth - rec.offsetWidth) / 2;
+    };
+    centre();
+    window.addEventListener('load', centre);
+    var tick = null;
+    pkGrid.addEventListener('scroll', function () {
+      if (tick) return;
+      tick = requestAnimationFrame(function () {
+        tick = null;
+        var mid = pkGrid.scrollLeft + pkGrid.clientWidth / 2, best = 0, bd = 1e9;
+        cards.forEach(function (c, i) {
+          var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+          if (d < bd) { bd = d; best = i; }
+        });
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === best); });
+      });
+    }, { passive: true });
+  }
+
   // Karusel testimoni
   var track = document.getElementById('tTrack');
   if (track) {
