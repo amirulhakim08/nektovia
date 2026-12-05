@@ -33,7 +33,7 @@ Jika harga atau caj penghantaran berubah, kemas kini `api/products.php`, `api/li
 
 ## Ubah suai
 
-- **Harga / pakej** — `api/products.php` (harga dalam sen). The Golden Trio dijual dalam 3 pakej: SINGLE 1 botol RM49, COUPLE 2 botol RM89, FAMILY 3 botol RM109 (maksimum 3 botol setiap pesanan). Produk baharu: `active => true` untuk buka jualan. Kemas kini juga harga dalam `index.html` (kad pakej + JSON-LD) dan `llms.txt`.
+- **Harga / pakej** — `api/products.php` (harga dalam sen). The Golden Trio dijual dalam 3 pakej: SINGLE 1 botol RM49, COUPLE 2 botol RM89, FAMILY 3 botol RM119 (maksimum 3 botol setiap pesanan). Produk baharu: `active => true` untuk buka jualan. Kemas kini juga harga dalam `index.html` (kad pakej + JSON-LD) dan `llms.txt`.
 - **Caj penghantaran** — `SHIPPING` dalam `api/lib.php` (Semenanjung RM8, Sabah/Sarawak/Labuan RM18 setiap pesanan).
 - **Penghantaran percuma** — `FREE_SHIPPING_MIN` (RM100, sebelum penghantaran) dan `FREE_SHIPPING_REGIONS` (Semenanjung sahaja) dalam `api/lib.php`.
 - **Testimoni** — rekod penuh dan status paparan dalam `docs/testimoni.md`.

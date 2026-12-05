@@ -124,7 +124,7 @@
         shipHint.innerHTML = '🚚 Tahniah! Anda layak <b>penghantaran percuma</b>.';
       } else if (q.region === 'semenanjung' && q.subtotal < freeMin) {
         shipHint.hidden = false;
-        shipHint.innerHTML = 'Tambah ' + rm(freeMin - q.subtotal) + ' lagi untuk <b>penghantaran percuma</b> ke Semenanjung. Pakej FAMILY (RM109) sudah layak.';
+        shipHint.innerHTML = 'Tambah ' + rm(freeMin - q.subtotal) + ' lagi untuk <b>penghantaran percuma</b> ke Semenanjung. Pakej FAMILY (RM119) sudah layak.';
       } else {
         shipHint.hidden = true;
       }

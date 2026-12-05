@@ -16,7 +16,7 @@ return [
         'packages' => [
             1 => ['name' => 'SINGLE', 'price' => 4900],
             2 => ['name' => 'COUPLE', 'price' => 8900],
-            3 => ['name' => 'FAMILY', 'price' => 10900],
+            3 => ['name' => 'FAMILY', 'price' => 11900],
         ],
     ],
     'madulebahasli' => [

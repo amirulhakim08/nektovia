@@ -25,7 +25,7 @@
       goldentrio: {
         name: 'NEKTOVIA The Golden Trio (80 g)', short: 'The Golden Trio', price: 4900,
         image: '/assets/img/golden-trio.webp', url: '/#pakej', active: true, max_qty: 3,
-        packages: { 1: { name: 'SINGLE', price: 4900 }, 2: { name: 'COUPLE', price: 8900 }, 3: { name: 'FAMILY', price: 10900 } }
+        packages: { 1: { name: 'SINGLE', price: 4900 }, 2: { name: 'COUPLE', price: 8900 }, 3: { name: 'FAMILY', price: 11900 } }
       },
       madulebahasli: {
         name: 'NEKTOVIA Madu Lebah Asli (500 g)', short: 'Madu Lebah Asli', price: 3900,
