@@ -579,3 +579,11 @@ h1 em,h2 em{color:var(--soft)}
   .pk-dots i.on{background:var(--amber);width:22px;border-radius:99px}
 }
 @media (min-width:701px){.pk-dots{display:none}}
+
+/* Ramuan (gaya asal) + petikan Al-Quran / hadis */
+.ingr--classic{align-items:stretch}
+.ingr--classic .ingr-card{display:flex;flex-direction:column;padding-bottom:0}
+.ingr--classic .ingr-img{aspect-ratio:1}
+.ingr--classic .ref{margin:auto 24px 24px}
+.ingr--classic .ref .ref-tr{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
+.ingr--classic + .disclaimer{margin-top:28px}
