@@ -606,3 +606,11 @@ h1 em,h2 em{color:var(--soft)}
 .spop-x{position:absolute;top:4px;right:6px;width:24px;height:24px;border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
 @media (max-width:600px){.spop{top:72px;right:10px;max-width:260px;font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.spop{transition:none}}
+
+/* Ramuan: seimbangkan 3 kad (tajuk, teks & kotak sebaris; kotak sama tinggi) */
+@media (min-width:961px){
+  .ingr--classic{grid-template-rows:auto auto auto auto;row-gap:0}
+  .ingr--classic .ingr-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0}
+  .ingr--classic .ref{margin:4px 24px 24px;display:flex;flex-direction:column;justify-content:center}
+}
+.ingr--classic .ref--list .ticks{gap:10px}
