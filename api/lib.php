@@ -6,6 +6,9 @@ const SHIPPING = [
     'semenanjung'   => ['label' => 'Semenanjung Malaysia', 'fee' => 800],
     'sabah_sarawak' => ['label' => 'Sabah, Sarawak & Labuan', 'fee' => 1800],
 ];
+// Penghantaran percuma untuk belian RM100 ke atas (Semenanjung sahaja)
+const FREE_SHIPPING_MIN = 10000;
+const FREE_SHIPPING_REGIONS = ['semenanjung'];
 const EAST_STATES = ['Sabah', 'Sarawak', 'WP Labuan'];
 const STATES = [
     'Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis',
@@ -50,18 +53,6 @@ function migrate(PDO $pdo): void
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $id = $mysql ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     $tail = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
-    $pdo->exec("CREATE TABLE IF NOT EXISTS coupons (
-        id $id,
-        code VARCHAR(40) NOT NULL UNIQUE,
-        discount INT NOT NULL,
-        min_subtotal INT NOT NULL DEFAULT 0,
-        max_uses INT NULL,
-        used_count INT NOT NULL DEFAULT 0,
-        starts_at DATE NULL,
-        ends_at DATE NULL,
-        active TINYINT NOT NULL DEFAULT 1,
-        created_at VARCHAR(19) NOT NULL
-    )$tail");
     $pdo->exec("CREATE TABLE IF NOT EXISTS orders (
         id $id,
         ref VARCHAR(24) NOT NULL UNIQUE,
@@ -89,13 +80,6 @@ function migrate(PDO $pdo): void
         paid_at VARCHAR(19) NULL,
         shipped_at VARCHAR(19) NULL
     )$tail");
-    // Kupon permulaan (boleh diubah/dipadam di halaman admin)
-    $n = (int)$pdo->query('SELECT COUNT(*) FROM coupons')->fetchColumn();
-    if ($n === 0) {
-        $ins = $pdo->prepare('INSERT INTO coupons (code, discount, min_subtotal, active, created_at) VALUES (?,?,?,1,?)');
-        $ins->execute(['JIMAT20', 2000, 9000, now()]);
-        $ins->execute(['JIMAT50', 5000, 15000, now()]);
-    }
 }
 
 function now(): string
@@ -139,8 +123,21 @@ function region_for(string $state): string
     return in_array($state, EAST_STATES, true) ? 'sabah_sarawak' : 'semenanjung';
 }
 
+/** Harga satu baris troli: ikut pakej jika produk ada pakej, jika tidak harga seunit × kuantiti. */
+function line_price(array $p, int $qty): array
+{
+    if (!empty($p['packages'])) {
+        $max = max(array_keys($p['packages']));
+        if ($qty > $max) fail($p['short'] . ': maksimum ' . $max . ' botol bagi setiap pesanan.');
+        if (!isset($p['packages'][$qty])) fail('Pakej tidak sah.');
+        return ['line' => $p['packages'][$qty]['price'], 'package' => $p['packages'][$qty]['name']];
+    }
+    if ($qty > MAX_QTY) fail('Maksimum ' . MAX_QTY . ' unit bagi setiap produk.');
+    return ['line' => $p['price'] * $qty, 'package' => null];
+}
+
 /** Sahkan troli & kira jumlah. Semua harga dari pelayan, bukan dari pelayar. */
-function quote(array $rawItems, string $couponCode, string $state): array
+function quote(array $rawItems, string $state): array
 {
     $catalog = products();
     $items = [];
@@ -152,53 +149,28 @@ function quote(array $rawItems, string $couponCode, string $state): array
         if (!isset($catalog[$id])) fail('Produk tidak dikenali.');
         $p = $catalog[$id];
         if (!$p['active']) fail($p['short'] . ' belum dibuka untuk jualan.');
-        if ($qty > MAX_QTY) fail('Maksimum ' . MAX_QTY . ' unit bagi setiap produk.');
-        $line = $p['price'] * $qty;
-        $items[] = ['id' => $id, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty, 'line' => $line];
-        $subtotal += $line;
+        $lp = line_price($p, $qty);
+        $name = $p['name'] . ($lp['package'] ? ' — Pakej ' . $lp['package'] : '');
+        $items[] = ['id' => $id, 'name' => $name, 'package' => $lp['package'], 'price' => $p['price'], 'qty' => $qty, 'line' => $lp['line']];
+        $subtotal += $lp['line'];
     }
     if (!$items) fail('Troli anda kosong.');
 
     $region = $state !== '' ? region_for($state) : 'semenanjung';
-    $shipping = SHIPPING[$region]['fee'];
-
-    $discount = 0;
-    $coupon = null;
-    $couponMsg = null;
-    $couponCode = strtoupper(trim($couponCode));
-    if ($couponCode !== '') {
-        [$coupon, $couponMsg] = check_coupon($couponCode, $subtotal);
-        if ($coupon) $discount = min((int)$coupon['discount'], $subtotal);
-    }
+    $free = $subtotal >= FREE_SHIPPING_MIN && in_array($region, FREE_SHIPPING_REGIONS, true);
+    $shipping = $free ? 0 : SHIPPING[$region]['fee'];
 
     return [
         'items' => $items,
         'subtotal' => $subtotal,
-        'discount' => $discount,
-        'coupon' => $coupon ? $coupon['code'] : null,
-        'coupon_message' => $couponMsg,
+        'discount' => 0,
         'region' => $region,
         'region_label' => SHIPPING[$region]['label'],
         'shipping' => $shipping,
-        'total' => $subtotal - $discount + $shipping,
+        'free_shipping' => $free,
+        'free_shipping_min' => FREE_SHIPPING_MIN,
+        'total' => $subtotal + $shipping,
     ];
-}
-
-/** @return array{0:?array,1:string} */
-function check_coupon(string $code, int $subtotal): array
-{
-    $st = db()->prepare('SELECT * FROM coupons WHERE UPPER(code) = ?');
-    $st->execute([$code]);
-    $c = $st->fetch();
-    $today = substr(now(), 0, 10);
-    if (!$c || !(int)$c['active']) return [null, 'Kod kupon tidak sah.'];
-    if ($c['starts_at'] && $today < $c['starts_at']) return [null, 'Kod kupon belum bermula.'];
-    if ($c['ends_at'] && $today > $c['ends_at']) return [null, 'Kod kupon telah tamat tempoh.'];
-    if ($c['max_uses'] !== null && (int)$c['used_count'] >= (int)$c['max_uses']) return [null, 'Kod kupon telah habis digunakan.'];
-    if ($subtotal < (int)$c['min_subtotal']) {
-        return [null, 'Kod ' . $c['code'] . ' memerlukan belian minimum ' . rm((int)$c['min_subtotal']) . ' (tidak termasuk penghantaran). Tambah ' . rm((int)$c['min_subtotal'] - $subtotal) . ' lagi.'];
-    }
-    return [$c, 'Kod ' . $c['code'] . ' digunakan: jimat ' . rm((int)$c['discount']) . '.'];
 }
 
 /* ---------- CHIP ---------- */
@@ -250,18 +222,7 @@ function sync_order(array $order): array
 
 function mark_paid(int $id): void
 {
-    $pdo = db();
-    $pdo->beginTransaction();
-    $st = $pdo->prepare("UPDATE orders SET status = 'paid', paid_at = ? WHERE id = ? AND status = 'pending'");
-    $st->execute([now(), $id]);
-    if ($st->rowCount() === 1) {
-        $o = find_order('id', (string)$id);
-        if ($o['coupon_code'] && !(int)$o['coupon_counted']) {
-            $pdo->prepare('UPDATE coupons SET used_count = used_count + 1 WHERE code = ?')->execute([$o['coupon_code']]);
-            $pdo->prepare('UPDATE orders SET coupon_counted = 1 WHERE id = ?')->execute([$id]);
-        }
-    }
-    $pdo->commit();
+    db()->prepare("UPDATE orders SET status = 'paid', paid_at = ? WHERE id = ? AND status = 'pending'")->execute([now(), $id]);
 }
 
 function find_order(string $field, string $value): ?array

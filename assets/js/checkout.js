@@ -6,11 +6,10 @@
   var empty = document.getElementById('empty');
   var itemsEl = document.getElementById('items');
   var errEl = document.getElementById('err');
-  var couponEl = document.getElementById('coupon');
-  var couponMsg = document.getElementById('couponMsg');
   var stateEl = document.getElementById('state');
   var payBtn = document.getElementById('pay');
-  var catalog = null, appliedCoupon = '', lastQuote = null, seq = 0;
+  var shipHint = document.getElementById('shipHint');
+  var catalog = null, freeMin = 10000, lastQuote = null, seq = 0;
   var FIELDS = ['name', 'phone', 'email', 'address', 'postcode', 'city', 'state'];
   var SAVE_KEY = 'nkt_checkout_info';
 
@@ -36,15 +35,33 @@
     } catch (e) {}
   }
 
+  function linePrice(p, qty) {
+    if (p.packages && p.packages[qty]) return p.packages[qty].price;
+    return p.price * qty;
+  }
+
+  // Buang item yang tiada dalam katalog & hadkan kuantiti kepada maksimum produk
+  function normalise() {
+    var cart = C.read(), changed = false;
+    Object.keys(cart).forEach(function (id) {
+      var p = catalog[id], q = +cart[id] || 0;
+      if (!p || q <= 0) { delete cart[id]; changed = true; return; }
+      if (q > p.max_qty) { cart[id] = p.max_qty; changed = true; }
+    });
+    if (changed) Object.keys(catalog).forEach(function (id) { C.set(id, cart[id] || 0); });
+  }
+
   function renderItems() {
     var cart = C.read(), html = '';
     Object.keys(cart).forEach(function (id) {
-      var p = catalog[id];
+      var p = catalog[id], q = +cart[id];
       if (!p) return;
+      var pk = p.packages && p.packages[q] ? 'Pakej ' + p.packages[q].name + ' · ' : '';
       html += '<li><img src="' + esc(p.image) + '" alt="" width="56" height="56">' +
-        '<div class="ci-main"><b>' + esc(p.name) + '</b><span>' + rm(p.price) + (p.active ? '' : ' · <em>belum dibuka</em>') + '</span>' +
-        '<div class="qty qty-sm"><button type="button" data-id="' + id + '" data-d="-1" aria-label="Kurang">−</button><span>' + cart[id] + '</span><button type="button" data-id="' + id + '" data-d="1" aria-label="Tambah">+</button></div></div>' +
-        '<div class="ci-end"><b>' + rm(p.price * cart[id]) + '</b><button type="button" class="ci-rm" data-id="' + id + '" data-rm>Buang</button></div></li>';
+        '<div class="ci-main"><b>' + esc(p.name) + '</b><span>' + pk + q + ' botol' + (p.active ? '' : ' · <em>belum dibuka</em>') + '</span>' +
+        '<div class="qty qty-sm"><button type="button" data-id="' + id + '" data-d="-1" aria-label="Kurang"' + (q <= 1 ? ' disabled' : '') + '>−</button><span>' + q + '</span>' +
+        '<button type="button" data-id="' + id + '" data-d="1" aria-label="Tambah"' + (q >= p.max_qty ? ' disabled' : '') + '>+</button></div></div>' +
+        '<div class="ci-end"><b>' + rm(linePrice(p, q)) + '</b><button type="button" class="ci-rm" data-id="' + id + '" data-rm>Buang</button></div></li>';
     });
     itemsEl.innerHTML = html;
     var has = C.count() > 0;
@@ -54,10 +71,10 @@
 
   itemsEl.addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (!b) return;
-    var id = b.dataset.id, cart = C.read();
+    if (!b || b.disabled) return;
+    var id = b.dataset.id, cart = C.read(), p = catalog[id];
     if (b.hasAttribute('data-rm')) C.set(id, 0);
-    else C.set(id, (+cart[id] || 0) + +b.dataset.d);
+    else C.set(id, Math.max(1, Math.min(p ? p.max_qty : 20, (+cart[id] || 0) + +b.dataset.d)));
     renderItems();
     requote();
   });
@@ -65,22 +82,24 @@
   function requote() {
     if (!C.count()) return;
     var my = ++seq;
-    post('/api/quote.php', { items: C.read(), coupon: appliedCoupon, state: stateEl.value }).then(function (q) {
+    post('/api/quote.php', { items: C.read(), state: stateEl.value }).then(function (q) {
       if (my !== seq) return;
       if (!q.ok) { errEl.textContent = q.error || 'Ralat.'; payBtn.disabled = true; return; }
       errEl.textContent = '';
       payBtn.disabled = false;
       lastQuote = q;
       $('subtotal').textContent = rm(q.subtotal);
-      $('discRow').hidden = !q.discount;
-      $('discount').textContent = '−' + rm(q.discount);
-      $('discCode').textContent = q.coupon ? '(' + q.coupon + ')' : '';
-      $('shipping').textContent = rm(q.shipping);
+      $('shipping').textContent = q.free_shipping ? 'PERCUMA' : rm(q.shipping);
       $('region').textContent = stateEl.value ? '(' + q.region_label + ')' : '(pilih negeri)';
       $('total').textContent = rm(q.total);
-      if (appliedCoupon) {
-        couponMsg.textContent = q.coupon_message || '';
-        couponMsg.className = 'coupon-msg ' + (q.coupon ? 'ok' : 'bad');
+      if (q.free_shipping) {
+        shipHint.hidden = false;
+        shipHint.innerHTML = '🚚 Tahniah! Anda layak <b>penghantaran percuma</b>.';
+      } else if (q.region === 'semenanjung' && q.subtotal < freeMin) {
+        shipHint.hidden = false;
+        shipHint.innerHTML = 'Tambah ' + rm(freeMin - q.subtotal) + ' lagi untuk <b>penghantaran percuma</b> ke Semenanjung. Pakej FAMILY (RM109) sudah layak.';
+      } else {
+        shipHint.hidden = true;
       }
       payBtn.textContent = 'Bayar ' + rm(q.total) + ' dengan CHIP';
     }).catch(function () {
@@ -94,15 +113,6 @@
     payBtn.textContent = lastQuote ? 'Bayar ' + rm(lastQuote.total) + ' dengan CHIP' : 'Bayar dengan CHIP';
   }
 
-  $('applyCoupon').addEventListener('click', function () {
-    appliedCoupon = couponEl.value.trim().toUpperCase();
-    couponEl.value = appliedCoupon;
-    if (!appliedCoupon) { couponMsg.textContent = ''; }
-    requote();
-  });
-  couponEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('applyCoupon').click(); }
-  });
   stateEl.addEventListener('change', requote);
   form.addEventListener('input', saveInfo);
 
@@ -117,10 +127,7 @@
       if (invalid && !bad) bad = el;
     });
     if (bad) { errEl.textContent = 'Sila lengkapkan maklumat yang ditanda.'; bad.focus(); return; }
-    if (couponEl.value.trim().toUpperCase() !== appliedCoupon) {
-      appliedCoupon = couponEl.value.trim().toUpperCase();
-    }
-    var body = { items: C.read(), coupon: appliedCoupon, notes: form.notes.value };
+    var body = { items: C.read(), notes: form.notes.value };
     FIELDS.forEach(function (k) { body[k] = form[k].value.trim(); });
     payBtn.disabled = true;
     payBtn.textContent = 'Menyediakan pembayaran…';
@@ -135,12 +142,14 @@
   fetch('/api/catalog.php').then(function (r) { return r.json(); }).then(function (d) {
     if (!d.ok) throw new Error();
     catalog = d.products;
+    freeMin = d.free_shipping_min || freeMin;
     d.states.forEach(function (s) {
       var o = document.createElement('option');
       o.value = o.textContent = s;
       stateEl.appendChild(o);
     });
     restoreInfo();
+    normalise();
     renderItems();
     requote();
   }).catch(function () {

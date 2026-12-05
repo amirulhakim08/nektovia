@@ -2,6 +2,7 @@
 /*
  * Katalog produk. Harga dalam SEN (4900 = RM49.00).
  * 'active' => false : produk dipaparkan tetapi belum boleh dibeli.
+ * 'packages'        : harga ikut kuantiti; kuantiti maksimum = pakej terbesar.
  */
 return [
     'goldentrio' => [
@@ -9,8 +10,14 @@ return [
         'short'  => 'The Golden Trio',
         'price'  => 4900,
         'image'  => '/assets/img/golden-trio.webp',
-        'url'    => '/goldentrio/',
+        'url'    => '/#pakej',
         'active' => true,
+        // Harga pakej (sen). Kuantiti dihadkan kepada pakej yang ada.
+        'packages' => [
+            1 => ['name' => 'SINGLE', 'price' => 4900],
+            2 => ['name' => 'COUPLE', 'price' => 8900],
+            3 => ['name' => 'FAMILY', 'price' => 10900],
+        ],
     ],
     'madulebahasli' => [
         'name'   => 'NEKTOVIA Madu Lebah Asli (500 g)',

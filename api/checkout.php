@@ -14,8 +14,7 @@ if (strlen(preg_replace('/\D/', '', $phone)) < 9) fail('Nombor telefon tidak sah
 if (!preg_match('/^\d{5}$/', $f['postcode'])) fail('Poskod mesti 5 digit.');
 if (!in_array($f['state'], STATES, true)) fail('Sila pilih negeri.');
 
-$q = quote((array)($in['items'] ?? []), (string)($in['coupon'] ?? ''), $f['state']);
-if (trim((string)($in['coupon'] ?? '')) !== '' && !$q['coupon']) fail($q['coupon_message'] ?: 'Kod kupon tidak sah.');
+$q = quote((array)($in['items'] ?? []), $f['state']);
 
 $ref = new_ref();
 $token = bin2hex(random_bytes(16));
@@ -23,7 +22,7 @@ $pdo = db();
 $pdo->prepare('INSERT INTO orders (ref, token, status, name, phone, email, address, postcode, city, state, region, items, subtotal, discount, coupon_code, shipping, total, notes, created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([
     $ref, $token, 'pending', $f['name'], $phone, $f['email'], $f['address'], $f['postcode'], $f['city'], $f['state'],
-    $q['region'], json_encode($q['items'], JSON_UNESCAPED_UNICODE), $q['subtotal'], $q['discount'], $q['coupon'],
+    $q['region'], json_encode($q['items'], JSON_UNESCAPED_UNICODE), $q['subtotal'], 0, null,
     $q['shipping'], $q['total'], $f['notes'] ?: null, now(),
 ]);
 $orderId = (int)$pdo->lastInsertId();
@@ -33,10 +32,14 @@ $back = $site . '/checkout/selesai/?ref=' . rawurlencode($ref) . '&t=' . $token;
 
 $products = [];
 foreach ($q['items'] as $it) {
-    $products[] = ['name' => $it['name'], 'price' => $it['price'], 'quantity' => $it['qty']];
+    // Pakej dihantar sebagai satu baris pada harga pakej (cth. COUPLE 2 botol = RM89)
+    $products[] = $it['package']
+        ? ['name' => $it['name'] . ' (' . $it['qty'] . ' botol)', 'price' => $it['line'], 'quantity' => 1]
+        : ['name' => $it['name'], 'price' => $it['price'], 'quantity' => $it['qty']];
 }
-$products[] = ['name' => 'Penghantaran (' . $q['region_label'] . ')', 'price' => $q['shipping'], 'quantity' => 1];
-$notes = $q['coupon'] ? 'Kupon ' . $q['coupon'] . ': -' . rm($q['discount']) : null;
+if ($q['shipping'] > 0) {
+    $products[] = ['name' => 'Penghantaran (' . $q['region_label'] . ')', 'price' => $q['shipping'], 'quantity' => 1];
+}
 
 try {
     $res = chip('POST', 'purchases/', [
@@ -55,10 +58,8 @@ try {
         'purchase' => array_filter([
             'currency' => 'MYR',
             'products' => $products,
-            'total_override' => $q['total'],
-            'notes' => $notes,
             'language' => 'ms',
-        ], fn($v) => $v !== null),
+        ]),
         'send_receipt' => true,
         'success_redirect' => $back,
         'failure_redirect' => $back,

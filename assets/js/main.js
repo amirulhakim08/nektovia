@@ -10,7 +10,7 @@
   var nav = document.getElementById('nav');
   if (!nav) return;
   var sticky = document.getElementById('sticky');
-  var buy = document.getElementById('beli');
+  var buy = document.getElementById('pakej') || document.getElementById('beli');
   var buyVisible = false;
   function onScroll() {
     var y = window.scrollY;
@@ -107,4 +107,15 @@
     });
   }
 
+  // Karusel testimoni
+  var track = document.getElementById('tTrack');
+  if (track) {
+    document.querySelectorAll('[data-t-dir]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var card = track.querySelector('.t-card');
+        var step = card ? card.getBoundingClientRect().width + 16 : 300;
+        track.scrollBy({ left: step * +b.dataset.tDir, behavior: 'smooth' });
+      });
+    });
+  }
 })();

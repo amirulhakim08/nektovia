@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var KEY = 'nkt_cart';
-  // Tier promosi untuk paparan sahaja (kupon sebenar disemak di pelayan)
-  var TIERS = [{ min: 9000, save: 2000 }, { min: 15000, save: 5000 }];
+  // Untuk paparan sahaja — caj sebenar dikira di pelayan
+  var FREE_SHIP_MIN = 10000;
 
   function read() {
     try { var c = JSON.parse(localStorage.getItem(KEY) || '{}'); return c && typeof c === 'object' ? c : {}; }
@@ -55,10 +55,17 @@
   }
 
   function tierHint(sub) {
-    if (sub >= TIERS[1].min) return '🎉 Layak jimat <b>' + rm(TIERS[1].save) + '</b> dengan kod kupon!';
-    if (sub >= TIERS[0].min) return '✓ Layak jimat <b>' + rm(TIERS[0].save) + '</b> dengan kod kupon. Tambah ' + rm(TIERS[1].min - sub) + ' lagi untuk jimat ' + rm(TIERS[1].save) + '.';
-    return 'Tambah ' + rm(TIERS[0].min - sub) + ' lagi untuk layak kupon jimat ' + rm(TIERS[0].save) + '.';
+    if (sub >= FREE_SHIP_MIN) return '🚚 Layak <b>penghantaran percuma</b> ke Semenanjung.';
+    return 'Tambah ' + rm(FREE_SHIP_MIN - sub) + ' lagi untuk penghantaran percuma ke Semenanjung.';
   }
+
+  // Butang pakej (SINGLE / COUPLE / FAMILY): tetapkan kuantiti tepat, terus ke checkout
+  document.querySelectorAll('[data-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      set(b.dataset.product || 'goldentrio', +b.dataset.pick);
+      location.href = '/checkout/';
+    });
+  });
 
   // Blok "tambah ke troli" pada landing page
   document.querySelectorAll('.add[data-product]').forEach(function (box) {

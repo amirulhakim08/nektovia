@@ -13,7 +13,6 @@ json_out([
     'items' => json_decode($order['items'], true),
     'subtotal' => (int)$order['subtotal'],
     'discount' => (int)$order['discount'],
-    'coupon' => $order['coupon_code'],
     'shipping' => (int)$order['shipping'],
     'total' => (int)$order['total'],
     'whatsapp' => cfg('whatsapp'),

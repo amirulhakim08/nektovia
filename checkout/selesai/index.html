@@ -38,9 +38,9 @@
     $('icon').textContent = icon; $('title').textContent = title; $('msg').innerHTML = msg; $('actions').innerHTML = actions || '';
   }
   function detail(o) {
-    var rows = o.items.map(function (i) { return '<tr><td>' + esc(i.name) + ' × ' + i.qty + '</td><td>' + rm(i.line) + '</td></tr>'; }).join('');
-    if (o.discount) rows += '<tr><td>Diskaun (' + esc(o.coupon) + ')</td><td>−' + rm(o.discount) + '</td></tr>';
-    rows += '<tr><td>Penghantaran</td><td>' + rm(o.shipping) + '</td></tr><tr class="grand"><td>Jumlah</td><td>' + rm(o.total) + '</td></tr>';
+    var rows = o.items.map(function (i) { return '<tr><td>' + esc(i.name) + ' (' + i.qty + ' botol)' + '</td><td>' + rm(i.line) + '</td></tr>'; }).join('');
+    
+    rows += '<tr><td>Penghantaran</td><td>' + (o.shipping ? rm(o.shipping) : 'PERCUMA') + '</td></tr><tr class="grand"><td>Jumlah</td><td>' + rm(o.total) + '</td></tr>';
     $('detail').innerHTML = '<p class="done-ref">No. pesanan: <b>' + esc(o.ref) + '</b></p><table class="done-tbl">' + rows + '</table>';
   }
   function check() {

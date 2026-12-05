@@ -29,7 +29,7 @@
 
   <div class="co-empty" id="empty" hidden>
     <p>Troli anda kosong.</p>
-    <a href="/goldentrio/" class="btn btn-gold">Lihat The Golden Trio</a>
+    <a href="/#pakej" class="btn btn-gold">Pilih Pakej Golden Trio</a>
   </div>
 
   <form class="co-grid" id="co" novalidate hidden>
@@ -53,21 +53,12 @@
       <h2>Ringkasan pesanan</h2>
       <ul class="co-items" id="items"></ul>
 
-      <div class="coupon">
-        <label for="coupon">Kod kupon</label>
-        <div class="coupon-row">
-          <input id="coupon" name="coupon" autocomplete="off" placeholder="Masukkan kod">
-          <button type="button" class="btn btn-ghost btn-sm" id="applyCoupon">Guna</button>
-        </div>
-        <p class="coupon-msg" id="couponMsg" role="status"></p>
-      </div>
-
       <dl class="co-totals">
         <div><dt>Subjumlah</dt><dd id="subtotal">—</dd></div>
-        <div id="discRow" hidden><dt>Diskaun <span id="discCode"></span></dt><dd id="discount">—</dd></div>
         <div><dt>Penghantaran <small id="region"></small></dt><dd id="shipping">—</dd></div>
         <div class="grand"><dt>Jumlah</dt><dd id="total">—</dd></div>
       </dl>
+      <p class="ship-hint" id="shipHint" hidden></p>
 
       <button type="submit" class="btn btn-gold btn-block" id="pay">Bayar dengan CHIP</button>
       <p class="err" id="err" role="alert"></p>
