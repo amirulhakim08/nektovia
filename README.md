@@ -12,7 +12,11 @@ Laman web NEKTOVIA: laman jualan The Golden Trio (AIDA), halaman tentang kami, t
 | `/checkout/selesai/` | Status pesanan selepas bayaran |
 | `/admin/` | Pesanan, status penghantaran, eksport CSV |
 
-Perlu hosting dengan **PHP 8.1+ dan MySQL** (contoh: Hostinger). GitHub Pages tidak boleh menjalankan checkout.
+**Dua mod checkout:**
+- **GitHub Pages (sekarang)** — tiada PHP. Checkout mengira harga dalam pelayar (katalog statik dalam `assets/js/cart.js`) dan pesanan dihantar ke WhatsApp 601152804888 dengan ringkasan penuh. Pembayaran CHIP dipaparkan sebagai "akan dibuka".
+- **Hosting PHP 8.1+ dan MySQL (contoh Hostinger)** — checkout automatik bertukar ke bayaran CHIP sebenar, admin dan rekod pesanan.
+
+Jika harga atau caj penghantaran berubah, kemas kini `api/products.php`, `api/lib.php` **dan** katalog statik dalam `assets/js/cart.js`.
 
 ## Pasang di Hostinger
 

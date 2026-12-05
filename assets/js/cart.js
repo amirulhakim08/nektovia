@@ -4,6 +4,35 @@
   var KEY = 'nkt_cart';
   // Untuk paparan sahaja — caj sebenar dikira di pelayan
   var FREE_SHIP_MIN = 10000;
+  var WA = '601152804888';
+
+  /* Katalog statik — salinan api/products.php + api/lib.php.
+     Digunakan hanya bila API PHP tiada (laman dihoskan di GitHub Pages).
+     Jika harga berubah, kemas kini di KEDUA-DUA tempat. */
+  var STATIC = {
+    ok: true, static: true,
+    free_shipping_min: 10000,
+    free_shipping_regions: ['semenanjung'],
+    shipping: {
+      semenanjung: { label: 'Semenanjung Malaysia', fee: 800 },
+      sabah_sarawak: { label: 'Sabah, Sarawak & Labuan', fee: 1800 }
+    },
+    east_states: ['Sabah', 'Sarawak', 'WP Labuan'],
+    states: ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis',
+      'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu',
+      'WP Kuala Lumpur', 'WP Labuan', 'WP Putrajaya'],
+    products: {
+      goldentrio: {
+        name: 'NEKTOVIA The Golden Trio (80 g)', short: 'The Golden Trio', price: 4900,
+        image: '/assets/img/golden-trio.webp', url: '/#pakej', active: true, max_qty: 3,
+        packages: { 1: { name: 'SINGLE', price: 4900 }, 2: { name: 'COUPLE', price: 8900 }, 3: { name: 'FAMILY', price: 10900 } }
+      },
+      madulebahasli: {
+        name: 'NEKTOVIA Madu Lebah Asli (500 g)', short: 'Madu Lebah Asli', price: 3900,
+        image: '/assets/img/madu.webp', url: '/madulebahasli/', active: false, max_qty: 20
+      }
+    }
+  };
 
   function read() {
     try { var c = JSON.parse(localStorage.getItem(KEY) || '{}'); return c && typeof c === 'object' ? c : {}; }
@@ -98,18 +127,23 @@
       toast('✓ Ditambah ke troli (' + count() + ' item). <a href="/checkout/">Checkout →</a>');
     });
     refresh();
+    function soon() {
+      box.classList.add('soon');
+      [buy, addBtn].forEach(function (b) { if (b) { b.disabled = true; } });
+      if (buy) buy.textContent = 'Akan dibuka tidak lama lagi';
+      if (hint) hint.textContent = 'Produk ini belum dibuka untuk jualan. Hubungi kami melalui WhatsApp untuk daftar minat.';
+    }
     fetch('/api/catalog.php').then(function (r) { return r.json(); }).then(function (d) {
       var prod = d && d.products && d.products[id];
-      if (prod && !prod.active) {
-        box.classList.add('soon');
-        [buy, addBtn].forEach(function (b) { if (b) { b.disabled = true; } });
-        if (buy) buy.textContent = 'Akan dibuka tidak lama lagi';
-        if (hint) hint.textContent = 'Produk ini belum dibuka untuk jualan. Hubungi kami melalui WhatsApp untuk daftar minat.';
-      }
-    }).catch(function () {});
+      if (prod && !prod.active) soon();
+    }).catch(function () {
+      // Tiada pelayan PHP (contoh GitHub Pages): guna katalog statik
+      var prod = STATIC.products[id];
+      if (!prod || !prod.active) soon();
+    });
   });
 
-  window.NKTCart = { read: read, set: set, add: add, clear: clear, count: count, rm: rm };
+  window.NKTCart = { read: read, set: set, add: add, clear: clear, count: count, rm: rm, STATIC: STATIC, WA: WA };
   updateCount();
   window.addEventListener('storage', function (e) { if (e.key === KEY) updateCount(); });
 })();

@@ -9,7 +9,7 @@
   var stateEl = document.getElementById('state');
   var payBtn = document.getElementById('pay');
   var shipHint = document.getElementById('shipHint');
-  var catalog = null, freeMin = 10000, lastQuote = null, seq = 0;
+  var catalog = null, freeMin = 10000, lastQuote = null, seq = 0, staticMode = false;
   var FIELDS = ['name', 'phone', 'email', 'address', 'postcode', 'city', 'state'];
   var SAVE_KEY = 'nkt_checkout_info';
 
@@ -79,10 +79,37 @@
     requote();
   });
 
+  // Kiraan setempat untuk mod statik (tiada PHP). Logik sama seperti quote() dalam api/lib.php.
+  function localQuote(items, state) {
+    var S = C.STATIC, sub = 0, list = [], n = 0;
+    for (var id in items) {
+      var p = catalog[id], q = +items[id] || 0;
+      if (!p || q <= 0) continue;
+      if (!p.active) return { ok: false, error: p.short + ' belum dibuka untuk jualan.' };
+      if (q > p.max_qty) return { ok: false, error: 'Maksimum ' + p.max_qty + ' botol setiap pesanan.' };
+      var lp = linePrice(p, q);
+      sub += lp; n += q;
+      list.push({ id: id, name: p.name, qty: q, pkg: p.packages && p.packages[q] ? p.packages[q].name : '', price: lp });
+    }
+    if (!n) return { ok: false, error: 'Troli kosong.' };
+    var region = S.east_states.indexOf(state) >= 0 ? 'sabah_sarawak' : 'semenanjung';
+    var free = sub >= S.free_shipping_min && S.free_shipping_regions.indexOf(region) >= 0;
+    var ship = free ? 0 : S.shipping[region].fee;
+    return { ok: true, items: list, subtotal: sub, region: region, region_label: S.shipping[region].label,
+      shipping: ship, free_shipping: free, total: sub + ship };
+  }
+
+  function payLabel(total) {
+    if (staticMode) return 'Hantar Pesanan via WhatsApp' + (total != null ? ' · ' + rm(total) : '');
+    return total != null ? 'Bayar ' + rm(total) + ' dengan CHIP' : 'Bayar dengan CHIP';
+  }
+
   function requote() {
     if (!C.count()) return;
     var my = ++seq;
-    post('/api/quote.php', { items: C.read(), state: stateEl.value }).then(function (q) {
+    var req = staticMode ? Promise.resolve(localQuote(C.read(), stateEl.value))
+      : post('/api/quote.php', { items: C.read(), state: stateEl.value });
+    req.then(function (q) {
       if (my !== seq) return;
       if (!q.ok) { errEl.textContent = q.error || 'Ralat.'; payBtn.disabled = true; return; }
       errEl.textContent = '';
@@ -101,7 +128,7 @@
       } else {
         shipHint.hidden = true;
       }
-      payBtn.textContent = 'Bayar ' + rm(q.total) + ' dengan CHIP';
+      payBtn.textContent = payLabel(q.total);
     }).catch(function () {
       if (my === seq) { errEl.textContent = 'Tidak dapat menghubungi pelayan. Semak sambungan internet anda.'; }
     });
@@ -110,7 +137,7 @@
   function failPay(msg) {
     errEl.textContent = msg;
     payBtn.disabled = false;
-    payBtn.textContent = lastQuote ? 'Bayar ' + rm(lastQuote.total) + ' dengan CHIP' : 'Bayar dengan CHIP';
+    payBtn.textContent = payLabel(lastQuote ? lastQuote.total : null);
   }
 
   stateEl.addEventListener('change', requote);
@@ -129,6 +156,7 @@
     if (bad) { errEl.textContent = 'Sila lengkapkan maklumat yang ditanda.'; bad.focus(); return; }
     var body = { items: C.read(), notes: form.notes.value };
     FIELDS.forEach(function (k) { body[k] = form[k].value.trim(); });
+    if (staticMode) { sendWhatsApp(body); return; }
     payBtn.disabled = true;
     payBtn.textContent = 'Menyediakan pembayaran…';
     post('/api/checkout.php', body).then(function (r) {
@@ -139,8 +167,28 @@
     });
   });
 
-  fetch('/api/catalog.php').then(function (r) { return r.json(); }).then(function (d) {
-    if (!d.ok) throw new Error();
+  // Mod statik: pesanan dihantar ke WhatsApp dengan ringkasan penuh (CHIP belum aktif)
+  function sendWhatsApp(b) {
+    var q = localQuote(b.items, b.state);
+    if (!q.ok) { failPay(q.error); return; }
+    var L = ['Hai NEKTOVIA, saya ingin membuat pesanan:', ''];
+    q.items.forEach(function (it) {
+      L.push('• ' + it.name + (it.pkg ? ' — Pakej ' + it.pkg : '') + ' (' + it.qty + ' botol): ' + rm(it.price));
+    });
+    L.push('Penghantaran (' + q.region_label + '): ' + (q.free_shipping ? 'PERCUMA' : rm(q.shipping)));
+    L.push('*Jumlah: ' + rm(q.total) + '*', '');
+    L.push('Nama: ' + b.name, 'Telefon: ' + b.phone, 'Emel: ' + b.email,
+      'Alamat: ' + b.address + ', ' + b.postcode + ' ' + b.city + ', ' + b.state);
+    if (b.notes.trim()) L.push('Nota: ' + b.notes.trim());
+    var url = 'https://wa.me/' + C.WA + '?text=' + encodeURIComponent(L.join('\n'));
+    errEl.textContent = '';
+    $('waDone').hidden = false;
+    $('waLink').href = url;
+    var w = window.open(url, '_blank');
+    if (w) { try { w.opener = null; } catch (e) {} } else { location.href = url; }
+  }
+
+  function start(d) {
     catalog = d.products;
     freeMin = d.free_shipping_min || freeMin;
     d.states.forEach(function (s) {
@@ -151,9 +199,19 @@
     restoreInfo();
     normalise();
     renderItems();
+    if (staticMode) {
+      $('payNote').innerHTML = 'Pembayaran dalam talian (CHIP) akan dibuka tidak lama lagi. Buat masa ini, pesanan anda dihantar ke WhatsApp NEKTOVIA dan kami akan sahkan cara bayaran.';
+    }
+    payBtn.textContent = payLabel(null);
     requote();
+  }
+
+  fetch('/api/catalog.php').then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok) throw new Error();
+    start(d);
   }).catch(function () {
-    empty.hidden = false;
-    empty.innerHTML = '<p>Sistem checkout tidak dapat dimuatkan. Sila cuba sebentar lagi atau hubungi kami melalui WhatsApp.</p>';
+    // Tiada pelayan PHP (contoh GitHub Pages) — guna katalog statik
+    staticMode = true;
+    start(C.STATIC);
   });
 })();

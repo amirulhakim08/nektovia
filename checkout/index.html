@@ -62,7 +62,11 @@
 
       <button type="submit" class="btn btn-gold btn-block" id="pay">Bayar dengan CHIP</button>
       <p class="err" id="err" role="alert"></p>
-      <p class="pay-note">Anda akan dibawa ke halaman pembayaran CHIP yang selamat (FPX, kad debit/kredit, e-dompet).</p>
+      <div class="wa-done" id="waDone" hidden>
+        <p>✓ WhatsApp dibuka dengan butiran pesanan anda. Tekan <b>Hantar</b> di WhatsApp untuk lengkapkan pesanan.</p>
+        <a class="btn btn-wa btn-block" id="waLink" href="#" target="_blank" rel="noopener">Buka WhatsApp semula</a>
+      </div>
+      <p class="pay-note" id="payNote">Anda akan dibawa ke halaman pembayaran CHIP yang selamat (FPX, kad debit/kredit, e-dompet).</p>
     </aside>
   </form>
 </main>
